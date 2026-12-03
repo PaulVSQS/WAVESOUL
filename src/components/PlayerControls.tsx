@@ -19,7 +19,7 @@ function formatTime(seconds: number): string {
 
 /**
  * PlayerControls — Barra de controles flotante y minimalista.
- * Se auto-oculta después de 3s de inactividad.
+ * Se auto-oculta después de 3.5s de inactividad.
  */
 export function PlayerControls({ playerState, controls, isContemplative = false }: PlayerControlsProps) {
   const [isHidden, setIsHidden] = useState(false);
@@ -48,16 +48,22 @@ export function PlayerControls({ playerState, controls, isContemplative = false 
   }, [resetHideTimer]);
 
   // Seek en la barra de progreso
-  const handleProgressClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    controls.seek(ratio * duration);
-  }, [controls, duration]);
+  const handleProgressClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      controls.seek(ratio * duration);
+    },
+    [controls, duration],
+  );
 
-  // Volume
-  const handleVolumeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    controls.setVolume(parseFloat(e.target.value));
-  }, [controls]);
+  // Volumen
+  const handleVolumeChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      controls.setVolume(parseFloat(e.target.value));
+    },
+    [controls],
+  );
 
   const toggleMute = useCallback(() => {
     controls.setVolume(volume > 0 ? 0 : 0.8);
@@ -176,7 +182,7 @@ export function PlayerControls({ playerState, controls, isContemplative = false 
         />
       </div>
 
-      {/* File name */}
+      {/* Nombre de pista / archivo */}
       {fileName && <span className="file-name" title={fileName}>{fileName}</span>}
     </div>
   );

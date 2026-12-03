@@ -540,3 +540,659 @@ body {
   }
 }
 
+
+/* ============================================================
+   WaveSoul — Album Art Background + Vignette
+   ============================================================ */
+
+.album-art-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* Between Three.js bg (1) and canvas (2) — actually just above bg */
+  pointer-events: none;
+  /* We bump Three.js bg to z-index 0 effectively by keeping album art at 1.4 */
+  z-index: 2;
+}
+
+/* Re-order layers so album art sits between bg and canvas */
+.wavesoul-root .layer-background { z-index: 1; }
+.wavesoul-root .album-art-layer  { z-index: 2; }
+.wavesoul-root .layer-canvas     { z-index: 3; }
+.wavesoul-root .layer-ui         { z-index: 4; }
+
+.album-art-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), filter 0.3s ease;
+  /* Nítida y luminosa para lucir la portada sin tapar la línea */
+  filter: blur(0.5px) brightness(0.76) saturate(1.08);
+  transform: scale(1.02);
+}
+
+/* Si la imagen final tiene menos de 1000px de ancho, suavizar un poco más */
+.album-art-bg--lowres {
+  filter: blur(3px) brightness(0.72) saturate(1.1);
+  transform: scale(1.03);
+}
+
+/* Viñeta suave: mantiene el centro legible y resalta la línea de onda */
+.album-art-vignette {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 50%, rgba(0, 0, 0, 0.14) 25%, rgba(0, 0, 0, 0.65) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, transparent 22%, transparent 78%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+/* ============================================================
+   WaveSoul — Top Toolbar (Spotify + Album Art buttons)
+   ============================================================ */
+
+.top-toolbar {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 10;
+}
+
+.toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--ws-radius-full);
+  border: 1px solid var(--ws-glass-border);
+  background: var(--ws-glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--ws-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: var(--ws-transition);
+  white-space: nowrap;
+}
+
+.toolbar-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.toolbar-btn:hover {
+  background: var(--ws-glass-bg-hover);
+  border-color: var(--ws-glass-border-hover);
+  color: var(--ws-text-primary);
+}
+
+.toolbar-btn-active {
+  background: rgba(168, 85, 247, 0.15);
+  border-color: rgba(168, 85, 247, 0.4);
+  color: var(--ws-accent-light);
+}
+
+.toolbar-btn-active:hover {
+  background: rgba(168, 85, 247, 0.22);
+}
+
+.toolbar-btn-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.toolbar-btn-spotify { color: #1db954; border-color: rgba(29, 185, 84, 0.3); }
+.toolbar-btn-spotify:hover { background: rgba(29, 185, 84, 0.1); border-color: rgba(29, 185, 84, 0.5); color: #1db954; }
+.toolbar-btn-spotify.toolbar-btn-active { background: rgba(29, 185, 84, 0.15); border-color: rgba(29, 185, 84, 0.5); }
+
+.toolbar-btn-sm {
+  padding: 8px 10px;
+}
+
+.spotify-active-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ============================================================
+   WaveSoul — Spotify Search Panel
+   ============================================================ */
+
+.spotify-search-wrapper {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+  width: min(400px, 90vw);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeInDown 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.spotify-search-container {
+  position: relative;
+  width: 100%;
+}
+
+.spotify-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--ws-radius-lg);
+  background: rgba(10, 10, 15, 0.85);
+  border: 1px solid var(--ws-glass-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+.spotify-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #1db954;
+}
+
+.spotify-search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--ws-text-primary);
+  font-size: 0.875rem;
+  font-family: var(--ws-font);
+}
+
+.spotify-search-input::placeholder { color: var(--ws-text-muted); }
+
+.spotify-search-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-top-color: #1db954;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.spotify-search-error {
+  padding: 8px 12px;
+  border-radius: var(--ws-radius-md);
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #fca5a5;
+  font-size: 0.75rem;
+}
+
+.spotify-results-panel {
+  background: rgba(10, 10, 15, 0.92);
+  border: 1px solid var(--ws-glass-border);
+  border-radius: var(--ws-radius-lg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+  overflow: hidden;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.spotify-no-results {
+  padding: 20px;
+  text-align: center;
+  color: var(--ws-text-muted);
+  font-size: 0.8rem;
+}
+
+.spotify-track-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  width: 100%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: background var(--ws-transition-fast);
+  text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.spotify-track-row:last-child { border-bottom: none; }
+
+.spotify-track-row:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.spotify-track-row.active {
+  background: rgba(29,185,84,0.1);
+}
+
+.spotify-track-row.no-preview {
+  opacity: 0.6;
+}
+
+.spotify-track-art {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--ws-bg-tertiary);
+}
+
+.spotify-track-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spotify-track-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ws-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotify-track-artist {
+  font-size: 0.72rem;
+  color: var(--ws-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotify-track-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.spotify-track-duration {
+  font-size: 0.72rem;
+  color: var(--ws-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.spotify-no-preview-badge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(168,85,247,0.2);
+  color: var(--ws-accent-light);
+  letter-spacing: 0.05em;
+}
+
+/* Now playing bar */
+.spotify-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--ws-radius-lg);
+  background: rgba(10, 10, 15, 0.85);
+  border: 1px solid rgba(29,185,84,0.2);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+}
+
+.spotify-now-playing img {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.spotify-now-playing > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spotify-np-title {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ws-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotify-np-artist {
+  font-size: 0.7rem;
+  color: var(--ws-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotify-np-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--ws-radius-full);
+  background: rgba(255,255,255,0.08);
+  color: var(--ws-text-muted);
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.spotify-np-badge-premium {
+  background: rgba(168,85,247,0.2);
+  color: var(--ws-accent-light);
+}
+
+/* ============================================================
+   WaveSoul — Spotify Setup Modal
+   ============================================================ */
+
+.spotify-setup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease both;
+}
+
+.spotify-setup-modal {
+  background: rgba(14, 14, 22, 0.98);
+  border: 1px solid var(--ws-glass-border);
+  border-radius: var(--ws-radius-xl);
+  padding: 32px;
+  width: min(480px, 92vw);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: scaleIn 0.25s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.spotify-setup-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spotify-setup-logo {
+  width: 28px;
+  height: 28px;
+  color: #1db954;
+  flex-shrink: 0;
+}
+
+.spotify-setup-header h2 {
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ws-text-primary);
+}
+
+.spotify-setup-close {
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: none;
+  color: var(--ws-text-muted);
+  cursor: pointer;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--ws-transition-fast);
+  flex-shrink: 0;
+}
+.spotify-setup-close svg { width: 16px; height: 16px; }
+.spotify-setup-close:hover { color: var(--ws-text-primary); background: var(--ws-glass-bg); }
+
+.spotify-setup-subtitle {
+  font-size: 0.82rem;
+  color: var(--ws-text-secondary);
+  line-height: 1.6;
+}
+
+.spotify-setup-subtitle a {
+  color: #1db954;
+  text-decoration: none;
+}
+.spotify-setup-subtitle a:hover { text-decoration: underline; }
+
+.spotify-setup-choose {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spotify-mode-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--ws-radius-lg);
+  border: 1px solid var(--ws-glass-border);
+  background: var(--ws-glass-bg);
+  cursor: pointer;
+  transition: var(--ws-transition);
+  text-align: left;
+  color: var(--ws-text-primary);
+}
+
+.spotify-mode-btn:hover {
+  background: var(--ws-glass-bg-hover);
+  border-color: var(--ws-glass-border-hover);
+}
+
+.spotify-mode-premium:hover {
+  border-color: rgba(168,85,247,0.4);
+  background: rgba(168,85,247,0.08);
+}
+
+.spotify-mode-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.spotify-mode-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spotify-mode-info strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.spotify-mode-info span {
+  font-size: 0.75rem;
+  color: var(--ws-text-secondary);
+  line-height: 1.5;
+}
+
+.spotify-setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.spotify-back-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--ws-text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--ws-transition-fast);
+}
+.spotify-back-btn:hover { color: var(--ws-text-primary); }
+
+.spotify-setup-hint {
+  font-size: 0.75rem;
+  color: var(--ws-text-secondary);
+  line-height: 1.6;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--ws-radius-md);
+  border-left: 2px solid var(--ws-accent-dim);
+}
+
+.spotify-setup-hint code {
+  font-size: 0.72rem;
+  background: rgba(255,255,255,0.08);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--ws-accent-light);
+}
+
+.spotify-setup-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spotify-setup-form label span {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ws-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.spotify-setup-form input {
+  padding: 10px 14px;
+  border-radius: var(--ws-radius-md);
+  border: 1px solid var(--ws-glass-border);
+  background: rgba(255,255,255,0.04);
+  color: var(--ws-text-primary);
+  font-size: 0.875rem;
+  font-family: var(--ws-font);
+  outline: none;
+  transition: border-color var(--ws-transition-fast);
+}
+.spotify-setup-form input:focus { border-color: var(--ws-accent); }
+
+.spotify-setup-error {
+  font-size: 0.75rem;
+  color: #fca5a5;
+  padding: 8px 12px;
+  background: rgba(239,68,68,0.1);
+  border-radius: var(--ws-radius-md);
+  border: 1px solid rgba(239,68,68,0.2);
+}
+
+.spotify-setup-confirm {
+  padding: 12px 20px;
+  border-radius: var(--ws-radius-full);
+  border: none;
+  background: #1db954;
+  color: #000;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: var(--ws-font);
+  cursor: pointer;
+  transition: var(--ws-transition);
+  letter-spacing: 0.02em;
+}
+.spotify-setup-confirm:hover { background: #1ed760; transform: translateY(-1px); }
+
+.spotify-setup-confirm-premium {
+  background: var(--ws-accent);
+  color: #fff;
+}
+.spotify-setup-confirm-premium:hover { background: var(--ws-accent-light); }
+
+/* ============================================================
+   WaveSoul — Grupos y badges de búsqueda musical (iTunes/Deezer + Audius)
+   ============================================================ */
+
+.music-group-header {
+  padding: 8px 14px 4px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ws-text-muted);
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.music-art-placeholder {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ws-bg-tertiary);
+  color: var(--ws-accent-light);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.badge-full {
+  background: rgba(34, 197, 94, 0.18) !important;
+  color: #4ade80 !important;
+}
+
+.badge-preview {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--ws-text-secondary) !important;
+}
+
+.music-loading-status {
+  margin-top: 6px;
+  padding: 7px 12px;
+  border-radius: var(--ws-radius-md);
+  background: rgba(168, 85, 247, 0.12);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  color: var(--ws-accent-light);
+  font-size: 0.75rem;
+}
+
+.music-search-disclaimer {
+  margin-top: 4px;
+  padding: 0 4px;
+  font-size: 0.66rem;
+  color: var(--ws-text-muted);
+  line-height: 1.4;
+}

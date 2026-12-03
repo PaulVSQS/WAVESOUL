@@ -67,7 +67,7 @@ export class AudioEngine {
       const onError = () => {
         this.audioElement.removeEventListener('canplaythrough', onCanPlay);
         this.audioElement.removeEventListener('error', onError);
-        reject(new Error('Error loading audio file'));
+        reject(new Error('Error al cargar el archivo de audio'));
       };
       this.audioElement.addEventListener('canplaythrough', onCanPlay);
       this.audioElement.addEventListener('error', onError);
@@ -92,8 +92,8 @@ export class AudioEngine {
 
   setVolume(value: number): void {
     const clamped = Math.max(0, Math.min(1, value));
-    if (this.gainNode) {
-      this.gainNode.gain.setValueAtTime(clamped, this.audioContext!.currentTime);
+    if (this.gainNode && this.audioContext) {
+      this.gainNode.gain.setValueAtTime(clamped, this.audioContext.currentTime);
     }
     this.audioElement.volume = clamped;
   }

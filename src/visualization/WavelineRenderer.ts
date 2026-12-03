@@ -102,9 +102,13 @@ export class WavelineRenderer {
     this.trailTarget = emotionalTrail;
     this.trailOpacity += (this.trailTarget - this.trailOpacity) * 0.06;
 
-    // Limpiar con trail
-    this.ctx.fillStyle = `rgba(10, 10, 15, ${1 - this.trailOpacity})`;
+    // Limpiar con trail usando destination-out para mantener transparente el canvas
+    // y permitir ver la carátula de fondo y las partículas sin taparlas
+    this.ctx.save();
+    this.ctx.globalCompositeOperation = 'destination-out';
+    this.ctx.fillStyle = `rgba(0, 0, 0, ${1 - this.trailOpacity})`;
     this.ctx.fillRect(0, 0, this.width, this.height);
+    this.ctx.restore();
 
     // ── Actualizar colores con consciencia emocional ──
     const color = this.colorEngine.update(

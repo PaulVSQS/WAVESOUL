@@ -6,9 +6,9 @@ import type { AudioPlayerState, AudioControls, ProcessedAudioData } from '../typ
 
 /**
  * useAudio — Hook principal que expone el motor de audio a React.
- * 
+ *
  * Pipeline: AudioEngine → AudioAnalyzer (raw) → DynamicsProcessor (processed)
- * 
+ *
  * IMPORTANTE: Los datos procesados se leen via ref,
  * no via state, para evitar 60 re-renders/seg.
  */
@@ -39,6 +39,7 @@ export function useAudio() {
 
   // Actualización continua: Analyzer → Processor → ref (sin re-render)
   const startAnalysisLoop = useCallback(() => {
+    if (rafIdRef.current) return;
     const loop = () => {
       const analyzer = analyzerRef.current;
       const processor = processorRef.current;
@@ -47,7 +48,6 @@ export function useAudio() {
         const rawData = analyzer.analyze();
         processedDataRef.current = processor.process(rawData);
       } else if (processor) {
-        // Sin analyzer pero con processor: producir silencio con breathing
         processedDataRef.current = processor.silence();
       }
 
@@ -66,16 +66,19 @@ export function useAudio() {
   // Actualizar currentTime en el state (para UI) con menor frecuencia
   const timeUpdateRef = useRef<number>(0);
   const startTimeUpdates = useCallback(() => {
+    if (timeUpdateRef.current) {
+      clearTimeout(timeUpdateRef.current);
+    }
     const update = () => {
       const engine = engineRef.current;
       if (engine) {
-        setPlayerState(prev => ({
+        setPlayerState((prev) => ({
           ...prev,
           currentTime: engine.currentTime,
           isPlaying: engine.isPlaying,
         }));
       }
-      timeUpdateRef.current = window.setTimeout(update, 250); // 4 veces por segundo, suficiente para UI
+      timeUpdateRef.current = window.setTimeout(update, 250);
     };
     update();
   }, []);
@@ -87,49 +90,48 @@ export function useAudio() {
     }
   }, []);
 
-  // === Controles ===
+  // ── Controles ───────────────────────────────────────────────────────────────
 
-  const loadFile = useCallback(async (file: File) => {
-    const engine = await getEngine();
-    await engine.loadFile(file);
+  const loadFile = useCallback(
+    async (file: File) => {
+      const engine = await getEngine();
+      await engine.loadFile(file);
 
-    // Crear analyzer con el AnalyserNode del engine
-    if (engine.analyser && engine.context) {
-      analyzerRef.current = new AudioAnalyzer(engine.analyser, engine.context.sampleRate);
-      // Configurar el InstrumentDetector con el sampleRate y fftSize reales
-      processorRef.current?.configureSampleRate(
-        engine.context.sampleRate,
-        engine.analyser.fftSize,
-      );
-    }
+      if (engine.analyser && engine.context) {
+        analyzerRef.current = new AudioAnalyzer(engine.analyser, engine.context.sampleRate);
+        processorRef.current?.configureSampleRate(
+          engine.context.sampleRate,
+          engine.analyser.fftSize,
+        );
+      }
 
-    // Crear DynamicsProcessor (si aún no existe) o resetearlo si ya existe
-    if (!processorRef.current) {
-      processorRef.current = new DynamicsProcessor();
-    } else {
-      processorRef.current.resetForNewSong();
-    }
+      if (!processorRef.current) {
+        processorRef.current = new DynamicsProcessor();
+      } else {
+        processorRef.current.resetForNewSong();
+      }
 
-    engine.setVolume(playerState.volume);
+      engine.setVolume(playerState.volume);
 
-    setPlayerState(prev => ({
-      ...prev,
-      fileName: file.name.replace(/\.[^/.]+$/, ''), // Sin extensión
-      duration: engine.duration,
-      currentTime: 0,
-      isLoaded: true,
-      isPlaying: false,
-    }));
+      setPlayerState((prev) => ({
+        ...prev,
+        fileName: file.name.replace(/\.[^/.]+$/, ''),
+        duration: engine.duration,
+        currentTime: 0,
+        isLoaded: true,
+        isPlaying: false,
+      }));
 
-    // Iniciar loop de análisis (siempre corre, incluso en pause, para suavidad)
-    startAnalysisLoop();
-  }, [getEngine, playerState.volume, startAnalysisLoop]);
+      startAnalysisLoop();
+    },
+    [getEngine, playerState.volume, startAnalysisLoop],
+  );
 
   const play = useCallback(async () => {
     const engine = engineRef.current;
     if (!engine) return;
     await engine.play();
-    setPlayerState(prev => ({ ...prev, isPlaying: true }));
+    setPlayerState((prev) => ({ ...prev, isPlaying: true }));
     startTimeUpdates();
   }, [startTimeUpdates]);
 
@@ -137,7 +139,7 @@ export function useAudio() {
     const engine = engineRef.current;
     if (!engine) return;
     engine.pause();
-    setPlayerState(prev => ({ ...prev, isPlaying: false }));
+    setPlayerState((prev) => ({ ...prev, isPlaying: false }));
     stopTimeUpdates();
   }, [stopTimeUpdates]);
 
@@ -153,15 +155,13 @@ export function useAudio() {
     const engine = engineRef.current;
     if (!engine) return;
     engine.seek(time);
-    setPlayerState(prev => ({ ...prev, currentTime: time }));
+    setPlayerState((prev) => ({ ...prev, currentTime: time }));
   }, []);
 
   const setVolume = useCallback((volume: number) => {
     const engine = engineRef.current;
-    if (engine) {
-      engine.setVolume(volume);
-    }
-    setPlayerState(prev => ({ ...prev, volume }));
+    if (engine) engine.setVolume(volume);
+    setPlayerState((prev) => ({ ...prev, volume }));
   }, []);
 
   const controls: AudioControls = {
@@ -173,20 +173,18 @@ export function useAudio() {
     setVolume,
   };
 
-  // Escuchar evento 'ended' del audio
+  // Escuchar evento 'ended' del elemento audio
   useEffect(() => {
     const engine = engineRef.current;
     if (!engine) return;
 
     const handleEnded = () => {
-      setPlayerState(prev => ({ ...prev, isPlaying: false }));
+      setPlayerState((prev) => ({ ...prev, isPlaying: false }));
       stopTimeUpdates();
     };
 
     engine.element.addEventListener('ended', handleEnded);
-    return () => {
-      engine.element.removeEventListener('ended', handleEnded);
-    };
+    return () => engine.element.removeEventListener('ended', handleEnded);
   }, [playerState.isLoaded, stopTimeUpdates]);
 
   // Cleanup al desmontar
@@ -203,6 +201,7 @@ export function useAudio() {
     const handleKeyDown = (e: KeyboardEvent) => {
       const engine = engineRef.current;
       if (!engine || !playerState.isLoaded) return;
+      if (document.activeElement?.tagName === 'INPUT') return;
 
       switch (e.key) {
         case 'ArrowRight':
@@ -227,9 +226,7 @@ export function useAudio() {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [seek, setVolume, playerState.isLoaded]);
 
   return {

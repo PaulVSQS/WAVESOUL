@@ -62,8 +62,9 @@ Cada canción genera su propia firma visual única basada en su energía emocion
 │  EmotionalMemory │                  │                   │
 │  InstrumentDet.  ├──────────────────┴───────────────────┤
 │  IntentionEngine │              UI LAYER                 │
-│  MotifEngine     │  AudioUploader · PlayerControls       │
-│  SongProfiler    │  GSAP Animations · Contemplative Mode │
+│  MotifEngine     │  AudioUploader · MusicSearch          │
+│  SongProfiler    │  AlbumArtBackground · PlayerControls  │
+│  musicSearch     │  GSAP Animations · Contemplative Mode │
 └──────────────────┴───────────────────────────────────────┘
 ```
 
@@ -149,16 +150,20 @@ npm run lint      # Análisis estático con ESLint
 
 ---
 
-## 🎮 Controles
+## 🎮 Controles y Modos
 
 | Acción | Control |
 |--------|---------|
-| Cargar canción | Arrastra un archivo de audio o haz clic en la zona de upload |
+| **Cargar archivo local** | Arrastra un archivo de audio o haz clic en la zona de upload (soporta carátula embebida MP3/M4A) |
+| **Buscar música** | Clic en **"Buscar música"** (arriba a la derecha). Busca sin cuentas ni API keys en **iTunes / Deezer** (previews de 30 s) y **Audius** (canciones completas de música independiente). |
+| **Carátula de fondo** | Botón **"Carátula"** activa/desactiva la portada del álbum en alta resolución a pantalla completa con viñeta suave. |
 | Play / Pause | Botón central o `Espacio` |
 | Volumen | Slider en los controles |
 | Buscar posición | Click en la barra de progreso |
 | **Modo Contemplativo** | `C` o doble clic en cualquier lugar |
 | Salir del modo | `C` o doble clic nuevamente |
+
+> 💡 **Nota sobre los Proxies en Desarrollo**: `vite.config.ts` incluye proxies locales (`/itunes-api`, `/deezer-api` y `/audio-proxy`) para evitar bloqueos CORS durante el desarrollo. En un despliegue de producción estático se requiere una función serverless o backend equivalente para el proxy de búsqueda y descarga de previews.
 
 > 💡 **Modo Contemplativo**: Oculta toda la interfaz para una experiencia completamente inmersiva. El cursor desaparece tras 2 segundos de inactividad.
 
@@ -188,10 +193,15 @@ WAVESOUL/
 │   │   ├── BackgroundScene.tsx     # Canvas 3D con Three.js / R3F
 │   │   └── ParticleField.tsx       # Campo de partículas reactivo
 │   ├── components/
+│   │   ├── AlbumArtBackground.tsx  # Carátula a pantalla completa con viñeta
 │   │   ├── AudioUploader.tsx       # Zona de carga de archivos
+│   │   ├── MusicSearch.tsx         # Buscador musical (iTunes/Deezer + Audius)
 │   │   ├── PlayerControls.tsx      # Controles de reproducción
 │   │   ├── VisualizerCanvas.tsx    # Canvas 2D de la waveline
 │   │   └── WaveSoulApp.tsx         # Componente raíz orquestador
+│   ├── services/
+│   │   ├── artworkExtractor.ts     # Extracción de carátula embebida (ID3/MP4)
+│   │   └── musicSearch.ts          # Búsqueda paralela, ranking y descarga
 │   ├── types/
 │   │   └── audio.ts                # Tipos TypeScript del dominio
 │   ├── visualization/

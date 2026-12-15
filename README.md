@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="material/foto de incio.png" alt="WAVESOUL — Visualizador de Audio" width="100%" style="border-radius: 12px;" />
+<img src="material/portada-readme.png" alt="WAVESOUL — Visualizador de Audio" width="100%" style="border-radius: 12px;" />
 
 <br/>
 <br/>
@@ -30,7 +30,7 @@
 
 <div align="center">
 
-[![Ver Demo en YouTube](https://img.youtube.com/vi/3aGOPTAUm4Q/maxresdefault.jpg)](https://youtu.be/3aGOPTAUm4Q)
+[![Ver Demo en YouTube](material/portada.png)](https://youtu.be/cPWJJggc0uM)
 
 *▶ Haz clic en la imagen para ver el video completo*
 
@@ -212,7 +212,9 @@ WAVESOUL/
 │   ├── index.css
 │   └── main.tsx
 ├── material/
-│   └── foto de incio.png           # Preview del proyecto
+│   ├── foto de incio.png           # Preview anterior del proyecto
+│   ├── portada-readme.png          # Portada principal del README
+│   └── portada.png                 # Portada de la demo en video
 ├── index.html
 ├── package.json
 ├── tsconfig.json
